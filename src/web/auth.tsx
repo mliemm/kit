@@ -167,46 +167,76 @@ function createAuthContextFromAdapter<TSessionUser, TUser>({
         const { silent = false, skipAuthCheck = false } = options
         if (!silent) setIsLoading(true)
 
-        try {
-          // An explicit logout takes precedence over whatever the server still
-          // reports. logout() fires the backend call without awaiting it (see
-          // below), so this session fetch — called fresh on the /login page
-          // that logout() just navigated to — can win the race and see a
-          // not-yet-invalidated session, silently bouncing the user right back
-          // in. The flag is consumed (removed) here so it only overrides the
-          // one check immediately following an explicit logout.
-          if (sessionStorage.getItem(logoutFlagKey)) {
-            sessionStorage.removeItem(logoutFlagKey)
-            setSession({ session: null, user: null })
-            return false
+        // The React Compiler cannot lower a try statement with a finally
+        // clause, so the cleanup runs after this inner function instead. Every
+        // path below returns from `run`, so the cleanup still runs on all of
+        // them.
+        //
+        // It also cannot lower a logical or optional chaining expression
+        // inside a try/catch, so the values derived from the session response
+        // are computed here, above the try.
+        const deriveSession = (
+          value: SessionState<TSessionUser> | undefined,
+          skipAuthCheck: boolean,
+        ) => {
+          const hasValidSession = !!value?.user
+          return {
+            hasValidSession,
+            nextSession: value || { session: null, user: null },
+            sessionExpired: !hasValidSession && !skipAuthCheck,
           }
-          const { data, error } = await adapter.fetchSession()
-          if (error) {
-            // The session endpoint always answers 200 with {user:null} for a
-            // genuinely logged-out request — an `error` here means the REQUEST
-            // itself failed (network blip, CORS, a cold-started instance), not
-            // that the user is logged out. On a silent background check (5-min
-            // poll, window focus), leave the existing session state alone
-            // rather than booting an actually-still-logged-in user; only a
-            // clean 200 response with no user is treated as a real logout.
-            if (silent) return false
-            if (error.status === 401) setSessionExpired(true)
-            setSession({ session: null, user: null })
-            return false
-          }
-          const hasValidSession = !!data?.user
-          setSession((data as SessionState<TSessionUser>) || { session: null, user: null })
-          setSessionExpired(!hasValidSession && !skipAuthCheck)
-          return hasValidSession
-        } catch {
-          // Same reasoning as the error branch above: a thrown fetch exception
-          // is a transport failure, not proof the session expired.
-          if (silent) return false
-          setSession({ session: null, user: null })
-          return false
-        } finally {
-          if (!silent) setIsLoading(false)
         }
+
+        const run = async () => {
+          try {
+            // An explicit logout takes precedence over whatever the server still
+            // reports. logout() fires the backend call without awaiting it (see
+            // below), so this session fetch — called fresh on the /login page
+            // that logout() just navigated to — can win the race and see a
+            // not-yet-invalidated session, silently bouncing the user right back
+            // in. The flag is consumed (removed) here so it only overrides the
+            // one check immediately following an explicit logout.
+            if (sessionStorage.getItem(logoutFlagKey)) {
+              sessionStorage.removeItem(logoutFlagKey)
+              setSession({ session: null, user: null })
+              return false
+            }
+            const { data, error } = await adapter.fetchSession()
+            if (error) {
+              // The session endpoint always answers 200 with {user:null} for a
+              // genuinely logged-out request — an `error` here means the REQUEST
+              // itself failed (network blip, CORS, a cold-started instance), not
+              // that the user is logged out. On a silent background check (5-min
+              // poll, window focus), leave the existing session state alone
+              // rather than booting an actually-still-logged-in user; only a
+              // clean 200 response with no user is treated as a real logout.
+              if (silent) return false
+              if (error.status === 401) setSessionExpired(true)
+              setSession({ session: null, user: null })
+              return false
+            }
+            const { hasValidSession, nextSession, sessionExpired } = deriveSession(
+              data,
+              skipAuthCheck,
+            )
+            setSession(nextSession)
+            setSessionExpired(sessionExpired)
+            return hasValidSession
+          } catch {
+            // Same reasoning as the error branch above: a thrown fetch exception
+            // is a transport failure, not proof the session expired.
+            if (silent) return false
+            setSession({ session: null, user: null })
+            return false
+          }
+        }
+
+        // Promise.finally rather than a try/finally statement: the compiler
+        // cannot lower the statement form, and this still runs the cleanup when
+        // the catch block itself throws.
+        return await run().finally(() => {
+          if (!silent) setIsLoading(false)
+        })
       },
       [],
     )
@@ -236,16 +266,30 @@ function createAuthContextFromAdapter<TSessionUser, TUser>({
     const isAuthenticated = !!session?.user && !sessionExpired
 
     const login = useCallback(async (identifier: string, password: string) => {
+      // The React Compiler cannot lower a logical or optional chaining
+      // expression inside a try/catch, so these live above the try.
+      const loginErrorMessage = (error: AuthError | undefined) =>
+        error?.value?.error || error?.message || 'Login failed'
+      const thrownMessage = (err: unknown) => (err as Error)?.message || 'Login failed'
+      const hasUser = (
+        value: { user: TSessionUser } | undefined,
+      ): value is { user: TSessionUser } => !!value?.user
+      const sessionWithUser = (
+        value: SessionState<TSessionUser> | undefined,
+      ): value is { session: unknown; user: TSessionUser } => !!value?.user
+
       try {
         const { data, error } = await adapter.login(identifier, password)
-        if (error || !data?.user) {
-          const msg = error?.value?.error || error?.message || 'Login failed'
-          return { success: false as const, error: { message: msg } }
+        if (error) {
+          return { success: false as const, error: { message: loginErrorMessage(error) } }
+        }
+        if (!hasUser(data)) {
+          return { success: false as const, error: { message: 'Login failed' } }
         }
         setSessionExpired(false)
         // Cookies set by login response; fetch session to hydrate auth state
         const { data: sessionData } = await adapter.fetchSession()
-        if (sessionData?.user) {
+        if (sessionWithUser(sessionData)) {
           setSession(sessionData)
           return { success: true as const, user: sessionData.user }
         }
@@ -255,7 +299,7 @@ function createAuthContextFromAdapter<TSessionUser, TUser>({
       } catch (err) {
         return {
           success: false as const,
-          error: { message: (err as Error)?.message || 'Login failed' },
+          error: { message: thrownMessage(err) },
         }
       }
     }, [])
