@@ -129,6 +129,8 @@ jobs:
 
 The caller owns the version, the Gradle module and the tag. `build_aab` adds the bundle, and `play_track` uploads it when `PLAY_SERVICE_ACCOUNT_JSON` is set; without that secret the upload is skipped and the build still publishes. The calling workflow needs `permissions: contents: write` for the release.
 
+`runs_on` defaults to `["self-hosted","linux-mliem"]`, which has the Android SDK at `~/android-sdk` (platform 37.0, build-tools 36.0.0 and 37.0.0, platform-tools) and JDK 21. The build job resolves `ANDROID_HOME` from the environment, then from `~/android-sdk`, `/usr/lib/android-sdk` and `/opt/android-sdk`, and fails with a message when none exists. Pass `runs_on: '["ubuntu-latest"]'` to build on a GitHub runner instead.
+
 ### Astro sites
 
 ```js
