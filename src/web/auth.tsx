@@ -231,9 +231,12 @@ function createAuthContextFromAdapter<TSessionUser, TUser>({
           }
         }
 
-        const result = await run()
-        if (!silent) setIsLoading(false)
-        return result
+        // Promise.finally rather than a try/finally statement: the compiler
+        // cannot lower the statement form, and this still runs the cleanup when
+        // the catch block itself throws.
+        return await run().finally(() => {
+          if (!silent) setIsLoading(false)
+        })
       },
       [],
     )
