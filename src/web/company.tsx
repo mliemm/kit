@@ -56,6 +56,11 @@ export function createCompanyContext({
     }))
 
     const fetchCompanyInfo = useCallback(async () => {
+      // The React Compiler cannot lower a logical expression inside a
+      // try/catch, so the fallbacks live in helpers above it.
+      const nameOr = (value: string | null | undefined) => value || defaultName
+      const logoOr = (value: string | null | undefined) => value || null
+
       try {
         const [nameResult, logoResult] = await Promise.all([
           fetch(`${apiUrl()}/api/app-settings/company-name`),
@@ -67,12 +72,12 @@ export function createCompanyContext({
 
         if (nameResult.ok) {
           const data = await nameResult.json()
-          name = data.companyName || defaultName
+          name = nameOr(data.companyName)
         }
 
         if (logoResult.ok) {
           const data = await logoResult.json()
-          logo = data.logo || null
+          logo = logoOr(data.logo)
         }
 
         // Update state, preserving existing values if API returns null
