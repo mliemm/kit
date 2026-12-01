@@ -42,38 +42,51 @@ const DialogContent = React.forwardRef<
     /** Renders the corner close button. Off by default; a header that has its own close control leaves it off. */
     showCloseButton?: boolean
   }
->(({ className, children, locked, showCloseButton = false, onEscapeKeyDown, onInteractOutside, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border bg-card p-0 shadow-lg focus:outline-none',
-        className,
-      )}
-      onEscapeKeyDown={(event) => {
-        if (locked) event.preventDefault()
-        onEscapeKeyDown?.(event)
-      }}
-      onInteractOutside={(event) => {
-        if (locked) event.preventDefault()
-        onInteractOutside?.(event)
-      }}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close
-          disabled={locked}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
-      )}
-    </DialogPrimitive.Content>
-  </DialogPortal>
-))
+>(
+  (
+    {
+      className,
+      children,
+      locked,
+      showCloseButton = false,
+      onEscapeKeyDown,
+      onInteractOutside,
+      ...props
+    },
+    ref,
+  ) => (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border bg-card p-0 shadow-lg focus:outline-none',
+          className,
+        )}
+        onEscapeKeyDown={(event) => {
+          if (locked) event.preventDefault()
+          onEscapeKeyDown?.(event)
+        }}
+        onInteractOutside={(event) => {
+          if (locked) event.preventDefault()
+          onInteractOutside?.(event)
+        }}
+        {...props}
+      >
+        {children}
+        {showCloseButton && (
+          <DialogPrimitive.Close
+            disabled={locked}
+            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+        )}
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  ),
+)
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

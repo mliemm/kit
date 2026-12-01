@@ -13,11 +13,16 @@ export interface SiteOptions extends AstroUserConfig {
 }
 
 type Alias = NonNullable<NonNullable<NonNullable<AstroUserConfig['vite']>['resolve']>['alias']>
-type NoExternal = NonNullable<NonNullable<NonNullable<AstroUserConfig['vite']>['ssr']>['noExternal']>
+type NoExternal = NonNullable<
+  NonNullable<NonNullable<AstroUserConfig['vite']>['ssr']>['noExternal']
+>
 
 /** `@` points at `<project>/src` unless the site already defines `@`. */
 function withSrcAlias(alias: Alias | undefined, src: string): Alias {
-  if (Array.isArray(alias)) return alias.some((entry) => entry.find === '@') ? alias : [{ find: '@', replacement: src }, ...alias]
+  if (Array.isArray(alias))
+    return alias.some((entry) => entry.find === '@')
+      ? alias
+      : [{ find: '@', replacement: src }, ...alias]
   return { '@': src, ...alias }
 }
 
@@ -30,7 +35,11 @@ function withKit(noExternal: NoExternal | undefined): NoExternal {
   return list.includes(kit) ? list : [...list, kit]
 }
 
-export function defineSite({ tailwind = true, vite = {}, ...config }: SiteOptions): AstroUserConfig {
+export function defineSite({
+  tailwind = true,
+  vite = {},
+  ...config
+}: SiteOptions): AstroUserConfig {
   const src = resolve(process.cwd(), config.root ?? '.', 'src')
   return {
     ...config,

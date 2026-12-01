@@ -9,7 +9,10 @@ type Fields = Record<string, string> | FormData | URLSearchParams
 export function googleFormBody(fields: Fields): URLSearchParams {
   if (fields instanceof URLSearchParams) return fields
   const body = new URLSearchParams()
-  const entries = typeof FormData !== 'undefined' && fields instanceof FormData ? fields.entries() : Object.entries(fields as Record<string, string>)
+  const entries =
+    typeof FormData !== 'undefined' && fields instanceof FormData
+      ? fields.entries()
+      : Object.entries(fields as Record<string, string>)
   for (const [name, value] of entries) if (typeof value === 'string') body.append(name, value)
   return body
 }
@@ -18,7 +21,12 @@ export function googleFormBody(fields: Fields): URLSearchParams {
  * Posts `fields` (`entry.<id>` names) to a Google Form's `formResponse` URL. A `viewform` or other URL is refused, since Google would
  * accept the request and record nothing.
  */
-export async function submitGoogleForm(action: string, fields: Fields, fetcher: typeof fetch = fetch): Promise<void> {
-  if (!ACTION.test(action)) throw new Error(`submitGoogleForm: "${action}" is not a Google Forms formResponse URL`)
+export async function submitGoogleForm(
+  action: string,
+  fields: Fields,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  if (!ACTION.test(action))
+    throw new Error(`submitGoogleForm: "${action}" is not a Google Forms formResponse URL`)
   await fetcher(action, { method: 'POST', mode: 'no-cors', body: googleFormBody(fields) })
 }

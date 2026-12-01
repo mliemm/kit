@@ -5,5 +5,7 @@
 export function whatsappUrl(phone: string, text?: string): string {
   const digits = phone.replace(/\D/g, '')
   if (!digits) throw new Error(`whatsappUrl: no digits in "${phone}"`)
-  return text ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/${digits}`
+  return text
+    ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/${digits}`
 }

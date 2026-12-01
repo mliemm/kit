@@ -20,7 +20,9 @@ describe('submitGoogleForm', () => {
   test('accepts the /u/0/ form of the URL and refuses a viewform URL', async () => {
     const ok = (async () => new Response(null)) as unknown as typeof fetch
     await submitGoogleForm('https://docs.google.com/forms/u/0/d/e/abc/formResponse', {}, ok)
-    await expect(submitGoogleForm('https://docs.google.com/forms/d/e/abc/viewform', {}, ok)).rejects.toThrow('not a Google Forms formResponse URL')
+    await expect(
+      submitGoogleForm('https://docs.google.com/forms/d/e/abc/viewform', {}, ok),
+    ).rejects.toThrow('not a Google Forms formResponse URL')
   })
 
   test('a network failure rejects', async () => {

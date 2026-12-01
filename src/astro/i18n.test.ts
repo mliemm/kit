@@ -2,7 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import { createI18n } from './i18n'
 
 const messages = {
-  id: { hello: 'Halo {name}', items: '{n, plural, other {# barang}}', only: 'Hanya ID', tag: 'a <b>b</b>' },
+  id: {
+    hello: 'Halo {name}',
+    items: '{n, plural, other {# barang}}',
+    only: 'Hanya ID',
+    tag: 'a <b>b</b>',
+  },
   en: { hello: 'Hello {name}', items: '{n, plural, one {# item} other {# items}}' },
 }
 
@@ -17,8 +22,15 @@ describe('createI18n', () => {
 
   test('a key missing in a locale falls back to the default, a key missing everywhere throws', () => {
     expect(i18n.translator('en')('only')).toBe('Hanya ID')
-    expect(() => i18n.translator('en')('nope' as 'hello')).toThrow('missing key "nope" in every locale')
-    const strict = createI18n({ locales: ['id', 'en'] as const, defaultLocale: 'id', messages, missing: 'throw' })
+    expect(() => i18n.translator('en')('nope' as 'hello')).toThrow(
+      'missing key "nope" in every locale',
+    )
+    const strict = createI18n({
+      locales: ['id', 'en'] as const,
+      defaultLocale: 'id',
+      messages,
+      missing: 'throw',
+    })
     expect(() => strict.translator('en')('only')).toThrow('missing key "only" in en')
   })
 
@@ -29,7 +41,12 @@ describe('createI18n', () => {
   })
 
   test('ignoreTag keeps markup as text', () => {
-    const plain = createI18n({ locales: ['id'] as const, defaultLocale: 'id', messages: { id: messages.id }, ignoreTag: true })
+    const plain = createI18n({
+      locales: ['id'] as const,
+      defaultLocale: 'id',
+      messages: { id: messages.id },
+      ignoreTag: true,
+    })
     expect(plain.translator('id')('tag')).toBe('a <b>b</b>')
   })
 
@@ -42,7 +59,13 @@ describe('createI18n', () => {
   })
 
   test('prefixDefaultLocale and trailingSlash', () => {
-    const okt = createI18n({ locales: ['id', 'en'] as const, defaultLocale: 'id', messages, prefixDefaultLocale: true, trailingSlash: true })
+    const okt = createI18n({
+      locales: ['id', 'en'] as const,
+      defaultLocale: 'id',
+      messages,
+      prefixDefaultLocale: true,
+      trailingSlash: true,
+    })
     expect(okt.localePath('id', '/')).toBe('/id/')
     expect(okt.localePath('en', '/products#x')).toBe('/en/products/#x')
     expect(okt.localePath('en', '/brochure.pdf')).toBe('/en/brochure.pdf')

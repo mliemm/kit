@@ -29,7 +29,11 @@ function safeBody(body: unknown): object | null {
 }
 
 function clientIp(request: Request): string | null {
-  return request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ?? request.headers.get('x-real-ip') ?? null
+  return (
+    request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ??
+    request.headers.get('x-real-ip') ??
+    null
+  )
 }
 
 /** The signed in user of a request, or nothing for an anonymous one. Each project supplies its own. */

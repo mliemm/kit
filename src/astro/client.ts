@@ -11,7 +11,15 @@ interface Classy {
  */
 export function bindScrolled(
   element: Classy | null,
-  { threshold = 24, className, target }: { threshold?: number; className?: string; target?: Pick<Window, 'scrollY' | 'addEventListener'> } = {},
+  {
+    threshold = 24,
+    className,
+    target,
+  }: {
+    threshold?: number
+    className?: string
+    target?: Pick<Window, 'scrollY' | 'addEventListener'>
+  } = {},
 ) {
   if (!element) return
   const scroller = target ?? window
@@ -25,7 +33,9 @@ export function bindScrolled(
 }
 
 interface MenuElement extends Classy {
-  querySelectorAll(selector: string): ArrayLike<{ addEventListener(type: 'click', listener: () => void): void }>
+  querySelectorAll(
+    selector: string,
+  ): ArrayLike<{ addEventListener(type: 'click', listener: () => void): void }>
 }
 
 interface MenuButton {
@@ -41,7 +51,15 @@ interface MenuButton {
 export function bindMenu(
   button: MenuButton | null,
   menu: MenuElement | null,
-  { closedClass = 'hidden', openClass, keyTarget }: { closedClass?: string; openClass?: string; keyTarget?: Pick<Document, 'addEventListener'> } = {},
+  {
+    closedClass = 'hidden',
+    openClass,
+    keyTarget,
+  }: {
+    closedClass?: string
+    openClass?: string
+    keyTarget?: Pick<Document, 'addEventListener'>
+  } = {},
 ) {
   if (!button || !menu) return
   const set = (open: boolean) => {
@@ -51,7 +69,8 @@ export function bindMenu(
   }
   const isOpen = () => !menu.classList.contains(closedClass)
   button.addEventListener('click', () => set(!isOpen()))
-  for (const link of Array.from(menu.querySelectorAll('a'))) link.addEventListener('click', () => set(false))
+  for (const link of Array.from(menu.querySelectorAll('a')))
+    link.addEventListener('click', () => set(false))
   const keys = keyTarget ?? document
   keys.addEventListener('keydown', (event) => {
     if ((event as KeyboardEvent).key === 'Escape' && isOpen()) {

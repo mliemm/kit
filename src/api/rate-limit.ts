@@ -29,7 +29,11 @@ export function createRateLimiter(options: { db: RateLimitDb; rateLimits: RateLi
   // biome-ignore lint/suspicious/noExplicitAny: columns are addressed by name, see RateLimitTable
   const rateLimits = options.rateLimits as any
 
-  return async function rateLimit(key: string, limit: number, windowMs: number): Promise<RateLimitResult> {
+  return async function rateLimit(
+    key: string,
+    limit: number,
+    windowMs: number,
+  ): Promise<RateLimitResult> {
     const windowSecs = Math.ceil(windowMs / 1000)
     const now = new Date()
     const nowIso = now.toISOString()

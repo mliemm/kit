@@ -372,8 +372,14 @@ export function createAuthContext(options: CreateAuthContextOptions) {
         return { data: data as SessionState<SessionUser>, error: error as AuthError | undefined }
       },
       async login(identifier, password) {
-        const { data, error } = await eden.api.auth.login.post({ username: identifier, password }, {})
-        return { data: data as { user: SessionUser } | undefined, error: error as AuthError | undefined }
+        const { data, error } = await eden.api.auth.login.post(
+          { username: identifier, password },
+          {},
+        )
+        return {
+          data: data as { user: SessionUser } | undefined,
+          error: error as AuthError | undefined,
+        }
       },
       logout: () => eden.api.auth.logout.post(),
       mapUser: defaultMapUser,

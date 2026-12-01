@@ -50,7 +50,10 @@ export function createCompanyContext({
   const CompanyProvider = ({ children }: { children: React.ReactNode }) => {
     // Initialize from localStorage first for instant loading
     const [companyInfo, setCompanyInfo] = useState<CompanyInfo>(() => ({
-      name: typeof window !== 'undefined' ? localStorage.getItem('company_name') || defaultName : defaultName,
+      name:
+        typeof window !== 'undefined'
+          ? localStorage.getItem('company_name') || defaultName
+          : defaultName,
       logo: typeof window !== 'undefined' ? localStorage.getItem('company_logo') : null,
       isLoading: false,
     }))
@@ -118,7 +121,9 @@ export function createCompanyContext({
         if (el.getAttribute('data-company-favicon') !== 'true') el.remove()
       })
 
-      let link = document.querySelector("link[data-company-favicon='true']") as HTMLLinkElement | null
+      let link = document.querySelector(
+        "link[data-company-favicon='true']",
+      ) as HTMLLinkElement | null
       if (!link) {
         link = document.createElement('link')
         link.rel = 'icon'

@@ -12,15 +12,22 @@ export interface LocalePathOptions<L extends string> {
 
 const HAS_EXTENSION = /\.[a-z0-9]+$/i
 
-export function createLocalePaths<L extends string>({ locales, defaultLocale, prefixDefaultLocale = false, trailingSlash = false }: LocalePathOptions<L>) {
-  const isLocale = (value: string | undefined): value is L => value !== undefined && (locales as readonly string[]).includes(value)
+export function createLocalePaths<L extends string>({
+  locales,
+  defaultLocale,
+  prefixDefaultLocale = false,
+  trailingSlash = false,
+}: LocalePathOptions<L>) {
+  const isLocale = (value: string | undefined): value is L =>
+    value !== undefined && (locales as readonly string[]).includes(value)
 
   /** `path` without a locale prefix, in `locale`. The query and hash are kept. */
   function localePath(locale: L, path = '/'): string {
     const [, rawPath, suffix] = path.match(/^([^?#]*)(.*)$/) as RegExpMatchArray
     let p = rawPath.startsWith('/') ? rawPath : `/${rawPath}`
     if (trailingSlash && !p.endsWith('/') && !HAS_EXTENSION.test(p)) p += '/'
-    if (locale !== defaultLocale || prefixDefaultLocale) p = p === '/' ? `/${locale}/` : `/${locale}${p}`
+    if (locale !== defaultLocale || prefixDefaultLocale)
+      p = p === '/' ? `/${locale}/` : `/${locale}${p}`
     return p + suffix
   }
 

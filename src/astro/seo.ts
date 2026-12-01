@@ -51,10 +51,23 @@ export type SeoTag =
   | { tag: 'script'; json: string }
 
 /** JSON for a script tag: `<` is escaped so no value can close the tag or open a comment. */
-export const jsonForScript = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c')
+export const jsonForScript = (value: unknown): string =>
+  JSON.stringify(value).replace(/</g, '\\u003c')
 
 export function seoTags(props: SeoProps): SeoTag[] {
-  const { title, description, siteName, type = 'website', locale, keywords, author, themeColor, verification, imageType, imageAlt } = props
+  const {
+    title,
+    description,
+    siteName,
+    type = 'website',
+    locale,
+    keywords,
+    author,
+    themeColor,
+    verification,
+    imageType,
+    imageAlt,
+  } = props
   const canonical = String(props.canonical)
   const image = props.image === undefined ? undefined : String(props.image)
   const robots = props.robots ?? (props.noindex ? 'noindex, follow' : undefined)
@@ -66,35 +79,48 @@ export function seoTags(props: SeoProps): SeoTag[] {
   if (author) tags.push(meta({ name: 'author', content: author }))
   if (!props.noindex) {
     tags.push({ tag: 'link', attrs: { rel: 'canonical', href: canonical } })
-    for (const [hreflang, href] of Object.entries(props.alternates ?? {})) tags.push({ tag: 'link', attrs: { rel: 'alternate', hreflang, href: String(href) } })
+    for (const [hreflang, href] of Object.entries(props.alternates ?? {}))
+      tags.push({ tag: 'link', attrs: { rel: 'alternate', hreflang, href: String(href) } })
   }
   if (themeColor) tags.push(meta({ name: 'theme-color', content: themeColor }))
   tags.push(meta({ property: 'og:type', content: type }))
   if (siteName) tags.push(meta({ property: 'og:site_name', content: siteName }))
   tags.push(meta({ property: 'og:title', content: title }))
-  if (description !== undefined) tags.push(meta({ property: 'og:description', content: description }))
+  if (description !== undefined)
+    tags.push(meta({ property: 'og:description', content: description }))
   tags.push(meta({ property: 'og:url', content: canonical }))
   if (image) {
     tags.push(meta({ property: 'og:image', content: image }))
     if (imageType) tags.push(meta({ property: 'og:image:type', content: imageType }))
-    if (props.imageWidth) tags.push(meta({ property: 'og:image:width', content: String(props.imageWidth) }))
-    if (props.imageHeight) tags.push(meta({ property: 'og:image:height', content: String(props.imageHeight) }))
+    if (props.imageWidth)
+      tags.push(meta({ property: 'og:image:width', content: String(props.imageWidth) }))
+    if (props.imageHeight)
+      tags.push(meta({ property: 'og:image:height', content: String(props.imageHeight) }))
     if (imageAlt) tags.push(meta({ property: 'og:image:alt', content: imageAlt }))
   }
   if (locale) tags.push(meta({ property: 'og:locale', content: locale }))
-  for (const other of props.localeAlternates ?? []) tags.push(meta({ property: 'og:locale:alternate', content: other }))
-  tags.push(meta({ name: 'twitter:card', content: props.twitterCard ?? (image ? 'summary_large_image' : 'summary') }))
+  for (const other of props.localeAlternates ?? [])
+    tags.push(meta({ property: 'og:locale:alternate', content: other }))
+  tags.push(
+    meta({
+      name: 'twitter:card',
+      content: props.twitterCard ?? (image ? 'summary_large_image' : 'summary'),
+    }),
+  )
   if (props.twitterSite) tags.push(meta({ name: 'twitter:site', content: props.twitterSite }))
   if (props.twitterUrl) tags.push(meta({ name: 'twitter:url', content: canonical }))
   tags.push(meta({ name: 'twitter:title', content: title }))
   const twitterDescription = props.twitterDescription ?? description
-  if (twitterDescription !== undefined) tags.push(meta({ name: 'twitter:description', content: twitterDescription }))
+  if (twitterDescription !== undefined)
+    tags.push(meta({ name: 'twitter:description', content: twitterDescription }))
   if (image) {
     tags.push(meta({ name: 'twitter:image', content: image }))
     if (imageAlt) tags.push(meta({ name: 'twitter:image:alt', content: imageAlt }))
   }
-  if (verification?.google) tags.push(meta({ name: 'google-site-verification', content: verification.google }))
-  const ld = props.jsonLd === undefined ? [] : Array.isArray(props.jsonLd) ? props.jsonLd : [props.jsonLd]
+  if (verification?.google)
+    tags.push(meta({ name: 'google-site-verification', content: verification.google }))
+  const ld =
+    props.jsonLd === undefined ? [] : Array.isArray(props.jsonLd) ? props.jsonLd : [props.jsonLd]
   for (const item of ld) tags.push({ tag: 'script', json: jsonForScript(item) })
   return tags
 }

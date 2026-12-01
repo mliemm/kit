@@ -26,7 +26,8 @@ export function createI18n<L extends string, K extends string>(options: I18nOpti
   /** The locale whose catalog answers `key` for `locale`, after the fallback rule. */
   function source(locale: L, key: K): L {
     if (messages[locale]?.[key] !== undefined) return locale
-    if (messages[defaultLocale]?.[key] === undefined) throw new Error(`i18n: missing key "${key}" in every locale`)
+    if (messages[defaultLocale]?.[key] === undefined)
+      throw new Error(`i18n: missing key "${key}" in every locale`)
     if (missing === 'throw') throw new Error(`i18n: missing key "${key}" in ${locale}`)
     if (!warned.has(`${locale}:${key}`)) {
       warned.add(`${locale}:${key}`)
@@ -38,14 +39,20 @@ export function createI18n<L extends string, K extends string>(options: I18nOpti
   /** The raw ICU pattern, for a client script that formats it with a runtime value. */
   const raw = (locale: L, key: K): string => messages[source(locale, key)][key] as string
 
-  const has = (locale: L, key: string): boolean => messages[locale]?.[key as K] !== undefined || messages[defaultLocale]?.[key as K] !== undefined
+  const has = (locale: L, key: string): boolean =>
+    messages[locale]?.[key as K] !== undefined || messages[defaultLocale]?.[key as K] !== undefined
 
   function format(locale: L, key: K, values?: MessageValues): string {
     const from = source(locale, key)
     const id = `${from}\0${key}`
     let formatter = compiled.get(id)
     if (!formatter) {
-      formatter = new IntlMessageFormat(messages[from][key] as string, intlLocales[from] ?? from, undefined, { ignoreTag })
+      formatter = new IntlMessageFormat(
+        messages[from][key] as string,
+        intlLocales[from] ?? from,
+        undefined,
+        { ignoreTag },
+      )
       compiled.set(id, formatter)
     }
     const output = formatter.format(values)
