@@ -44,6 +44,11 @@ on:
         required: false
         type: string
         default: ""
+      fetch_depth:
+        description: Commits to fetch. 0 fetches the whole history, which a test that reads git log needs.
+        required: false
+        type: number
+        default: 1
 
 jobs:
   ci:
@@ -55,6 +60,8 @@ jobs:
         working-directory: ${{ inputs.working_directory }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.fetch_depth }}
 
       - uses: oven-sh/setup-bun@v2
         with:
