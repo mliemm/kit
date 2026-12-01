@@ -1,6 +1,6 @@
 {
   "name": "@mliemm/kit",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Code shared by the mliemm apps (erp, bms, rms, invoice, omnidesk, the games and the landing sites): API utilities, UI primitives and Astro site helpers, shipped as TypeScript source.",
   "license": "MIT",
   "type": "module",
@@ -21,7 +21,10 @@
     "./astro/client": "./src/astro/client.ts",
     "./astro/Seo.astro": "./src/astro/Seo.astro",
     "./astro/biome.json": "./src/astro/biome.json",
-    "./biome/app.json": "./src/biome/app.json"
+    "./biome/app.json": "./src/biome/app.json",
+    "./oxlint/base.json": "./src/oxlint/base.json",
+    "./oxfmt/base.json": "./src/oxfmt/base.json",
+    "./oxfmt/astro.json": "./src/oxfmt/astro.json"
   },
   "files": [
     "src",
@@ -29,7 +32,8 @@
   ],
   "scripts": {
     "test": "bun test src",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint"
   },
   "peerDependencies": {
     "elysia": "^1.4.0",
@@ -185,6 +189,7 @@
     "elysia": "^1.4.0",
     "intl-messageformat": "^12.1.5",
     "lucide-react": "*",
+    "oxlint": "^1.96.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.0.0",
