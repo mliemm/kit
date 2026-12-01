@@ -13,6 +13,8 @@ jobs:
   check:
     uses: ./.github/workflows/ci-bun.yml
     with:
+      oxlint_version: "1.96.0"
+      oxfmt_version: "0.81.0"
       run: |
         bun run lint
         bun run format:check
