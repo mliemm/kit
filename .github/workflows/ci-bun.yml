@@ -34,6 +34,16 @@ on:
         required: false
         type: number
         default: 30
+      oxlint_version:
+        description: Version of the standalone oxlint binary to install, for example 1.96.0. Leave empty to use the npm build.
+        required: false
+        type: string
+        default: ""
+      oxfmt_version:
+        description: Version of the standalone oxfmt binary to install, for example 0.81.0. Leave empty to use the npm build.
+        required: false
+        type: string
+        default: ""
 
 jobs:
   ci:
@@ -61,6 +71,31 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Install the standalone oxc binaries
+        # The npm builds of oxlint and oxfmt are compiled for AVX2 and die with SIGILL on the
+        # self-hosted Xeon (Ivy Bridge, no AVX2). The release binaries are cross-compiled in Docker
+        # without those instructions, so they run there. Each one replaces its npm shim, which keeps
+        # the repo's own lint and format scripts working unchanged.
+        if: inputs.oxlint_version != '' || inputs.oxfmt_version != ''
+        env:
+          OXLINT_VERSION: ${{ inputs.oxlint_version }}
+          OXFMT_VERSION: ${{ inputs.oxfmt_version }}
+        run: |
+          set -euo pipefail
+          install_oxc() {
+            local name="$1" version="$2"
+            [ -n "$version" ] || return 0
+            local dir="$RUNNER_TEMP/oxc-$name-$version"
+            mkdir -p "$dir"
+            curl -sSfL "https://github.com/oxc-project/oxc/releases/download/${name}_v${version}/${name}-x86_64-unknown-linux-gnu.tar.gz" \
+              | tar xz -C "$dir"
+            chmod +x "$dir/${name}-x86_64-unknown-linux-gnu"
+            ln -sf "$dir/${name}-x86_64-unknown-linux-gnu" "node_modules/.bin/${name}"
+            "node_modules/.bin/${name}" --version
+          }
+          install_oxc oxlint "$OXLINT_VERSION"
+          install_oxc oxfmt "$OXFMT_VERSION"
 
       - name: Run
         run: ${{ inputs.run }}
