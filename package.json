@@ -31,9 +31,12 @@
     "!src/**/*.test.ts"
   ],
   "scripts": {
+    "check": "oxlint && oxfmt --check .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint",
     "test": "bun test src",
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint"
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "elysia": "^1.4.0",
@@ -189,6 +192,7 @@
     "elysia": "^1.4.0",
     "intl-messageformat": "^12.1.5",
     "lucide-react": "*",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
