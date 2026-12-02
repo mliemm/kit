@@ -1,6 +1,6 @@
 name: CI (Bun)
 
-# The part of a Bun repo's CI that every repo repeats: checkout, Bun at a pinned version, the dependency cache and a frozen install.
+# The part of a Bun repo's CI that every repo repeats: checkout, Bun at a pinned version, an optional dependency cache and a frozen install.
 # The caller passes the commands that are its own (typecheck, lint, tests, build) as `run`, and any environment as a JSON object.
 
 on:
@@ -49,6 +49,14 @@ on:
         required: false
         type: number
         default: 1
+      bun_cache:
+        description: >-
+          Cache ~/.bun/install/cache with actions/cache. Off by default because the default runner is
+          self-hosted, where that directory already survives between runs, so the step only moves a
+          multi gigabyte archive. Turn it on for a hosted runner.
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   ci:
@@ -68,6 +76,7 @@ jobs:
           bun-version: ${{ inputs.bun_version }}
 
       - name: Cache Bun dependencies
+        if: inputs.bun_cache
         uses: actions/cache@v4
         with:
           path: ~/.bun/install/cache
