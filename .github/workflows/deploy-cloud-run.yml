@@ -82,6 +82,27 @@ on:
         required: false
         type: string
         default: ""
+      migrate_command:
+        description: >-
+          Shell command that applies database migrations, run after the checkout and before the
+          image is built, so a revision never starts against a schema it does not understand.
+          Empty skips the step. The command runs with the caller's env_vars exported and with
+          every migrate_secrets entry available as an environment variable.
+        required: false
+        type: string
+        default: ""
+      migrate_secrets:
+        description: >-
+          Comma-separated NAME=secret:version entries fetched from Secret Manager for the
+          migration step only, for example DATABASE_AUTH_TOKEN=my-token:latest.
+        required: false
+        type: string
+        default: ""
+      migrate_bun_version:
+        description: Bun version installed for the migration step
+        required: false
+        type: string
+        default: "1.4.0"
       workload_identity_provider:
         description: Workload Identity provider resource name
         required: true
@@ -121,6 +142,9 @@ jobs:
       PUBLIC_URL: ${{ inputs.public_url }}
       ENV_VARS: ${{ inputs.env_vars }}
       SECRETS: ${{ inputs.secrets }}
+      MIGRATE_COMMAND: ${{ inputs.migrate_command }}
+      MIGRATE_SECRETS: ${{ inputs.migrate_secrets }}
+      MIGRATE_BUN_VERSION: ${{ inputs.migrate_bun_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -134,6 +158,52 @@ jobs:
 
       - name: Configure Docker
         run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - uses: oven-sh/setup-bun@v2
+        if: inputs.migrate_command != ''
+        with:
+          bun-version: ${{ inputs.migrate_bun_version }}
+
+      - name: Apply database migrations
+        # Runs before the image is built, so a failed migration never produces a
+        # revision. env_vars is the same YAML block the deploy passes to Cloud
+        # Run, so the migration targets the database the app will use.
+        if: inputs.migrate_command != ''
+        run: |
+          set -euo pipefail
+
+          if [ -n "$ENV_VARS" ]; then
+            printf '%s\n' "$ENV_VARS" | python3 -c "
+          import sys
+          for line in sys.stdin:
+              line = line.rstrip('\n')
+              if not line.strip() or line.strip().startswith('#'):
+                  continue
+              key, _, value = line.partition(':')
+              value = value.strip()
+              if len(value) >= 2 and value[0] == value[-1] and value[0] in ('\"', \"'\"):
+                  value = value[1:-1]
+              print(key.strip() + '=' + value)
+          " > "$RUNNER_TEMP/migrate.env"
+            set -a
+            . "$RUNNER_TEMP/migrate.env"
+            set +a
+          fi
+
+          if [ -n "$MIGRATE_SECRETS" ]; then
+            IFS=',' read -ra pairs <<< "$MIGRATE_SECRETS"
+            for pair in "${pairs[@]}"; do
+              name="${pair%%=*}"
+              ref="${pair#*=}"
+              secret="${ref%%:*}"
+              version="${ref#*:}"
+              if [ "$version" = "$ref" ]; then version=latest; fi
+              value=$(gcloud secrets versions access "$version" --secret="$secret" --project="$PROJECT")
+              export "$name=$value"
+            done
+          fi
+
+          bash -euo pipefail -c "$MIGRATE_COMMAND"
 
       - name: Build and push image
         id: image
