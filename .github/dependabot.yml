@@ -12,6 +12,12 @@ updates:
     groups:
       bun-dependencies:
         patterns: ["*"]
+    # babel-plugin-react-compiler does not support Babel 8 yet: the coverage
+    # test compiles every component and Babel 8 makes the plugin emit
+    # diagnostics, so a major bump here turns the suite red.
+    ignore:
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps)"
 
