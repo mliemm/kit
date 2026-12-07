@@ -146,7 +146,7 @@ jobs:
       MIGRATE_SECRETS: ${{ inputs.migrate_secrets }}
       MIGRATE_BUN_VERSION: ${{ inputs.migrate_bun_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
