@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import bcrypt from 'bcryptjs'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { hashCredentialPassword, verifyCredentialPassword } from './password'
 
 // scrypt and bcrypt are deliberately slow, so these properties run fewer cases
