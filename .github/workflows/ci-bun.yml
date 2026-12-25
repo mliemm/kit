@@ -71,9 +71,27 @@ jobs:
         with:
           fetch-depth: ${{ inputs.fetch_depth }}
 
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ inputs.bun_version }}
+      # A private bun per job: ~/.bun/bin/bun is shared by every runner on the self-hosted machine, and setup-bun
+      # rewrites it while other jobs run it ("Text file busy"). The cache file is written once and renamed atomically.
+      - name: Install Bun
+        env:
+          BUN_VERSION: ${{ inputs.bun_version }}
+        run: |
+          set -euo pipefail
+          cache="$HOME/.cache/bun-$BUN_VERSION/bun"
+          if [ ! -x "$cache" ]; then
+            mkdir -p "$(dirname "$cache")"
+            tmp="$RUNNER_TEMP/bun-install"
+            rm -rf "$tmp"; mkdir -p "$tmp"
+            curl -fsSL https://bun.sh/install | BUN_INSTALL="$tmp" bash -s "bun-v$BUN_VERSION" >/dev/null
+            chmod +x "$tmp/bin/bun"
+            cp "$tmp/bin/bun" "$cache.$$" && mv -f "$cache.$$" "$cache"
+          fi
+          mkdir -p "$RUNNER_TEMP/bun"
+          cp "$cache" "$RUNNER_TEMP/bun/bun"; chmod +x "$RUNNER_TEMP/bun/bun"
+          ln -sf bun "$RUNNER_TEMP/bun/bunx"
+          echo "$RUNNER_TEMP/bun" >> "$GITHUB_PATH"
+          test "$("$RUNNER_TEMP/bun/bun" --version)" = "$BUN_VERSION"
 
       - name: Cache Bun dependencies
         if: inputs.bun_cache
