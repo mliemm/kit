@@ -6,17 +6,15 @@ type Props = SeoProps
 const tags = seoTags(Astro.props)
 ---
 
-{
-  tags.map((entry) =>
-    entry.tag === 'title' ? (
-      <title>{entry.text}</title>
-    ) : entry.tag === 'meta' ? (
-      <meta {...entry.attrs} />
-    ) : entry.tag === 'link' ? (
-      <link {...entry.attrs} />
-    ) : (
-      <script type="application/ld+json" set:html={entry.json} />
-    ),
-  )
-}
+{tags.map((entry) =>
+  entry.tag === 'title' ? (
+    <title>{entry.text}</title>
+  ) : entry.tag === 'meta' ? (
+    <meta {...entry.attrs} />
+  ) : entry.tag === 'link' ? (
+    <link {...entry.attrs} />
+  ) : (
+    <script type="application/ld+json" set:html={entry.json} />
+  ),
+)}
 <slot />
